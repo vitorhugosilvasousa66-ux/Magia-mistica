@@ -1,0 +1,33 @@
+-- [[ AUTO-CLASH SYSTEM FOR MYSTIC MAGIC ]]
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+-- Função interna para simular o clique físico do mouse
+local function clickAtPosition(guiObject)
+    if guiObject.Visible and guiObject.AbsoluteSize.X > 0 then
+        -- Calcula o centro exato do elemento visual na tela
+        local centerX = guiObject.AbsolutePosition.X + (guiObject.AbsoluteSize.X / 2)
+        local centerY = guiObject.AbsolutePosition.Y + (guiObject.AbsoluteSize.Y / 2)
+        
+        -- Envia os sinais de pressionar e soltar o botão do mouse
+        VirtualInputManager:SendMouseButtonEvent(centerX, centerY, 0, true, game, 1)
+        task.wait(0.01)
+        VirtualInputManager:SendMouseButtonEvent(centerX, centerY, 0, false, game, 1)
+    end
+end
+
+-- Monitoramento contínuo da interface do usuário
+PlayerGui.DescendantAdded:Connect(function(descendant)
+    -- Detecta qualquer elemento de botão ou imagem gerado no combate
+    if descendant:IsA("GuiButton") or descendant:IsA("ImageLabel") then
+        task.spawn(function()
+            -- Executa os cliques enquanto o minijogo estiver ativo
+            while descendant.Parent and descendant.Visible do
+                clickAtPosition(descendant)
+                task.wait(0.02)
+            end
+        end)
+    end
+end)
